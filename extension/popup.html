@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X Bookmarks to Sheets</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h1>X Bookmarks<br><small>to Google Sheets</small></h1>
+
+    <div id="status-section">
+      <div id="auth-status" class="status-badge disconnected">
+        <span class="dot"></span>
+        <span id="auth-text">Google未接続</span>
+      </div>
+    </div>
+
+    <div id="settings-section">
+      <label for="spreadsheet-id">スプレッドシートID（空欄で新規作成）</label>
+      <input type="text" id="spreadsheet-id" placeholder="スプレッドシートIDを入力...">
+
+      <label for="sheet-name">シート名</label>
+      <input type="text" id="sheet-name" placeholder="Sheet1" value="Bookmarks">
+
+      <label for="max-scroll">最大スクロール回数</label>
+      <input type="number" id="max-scroll" value="50" min="1" max="500">
+    </div>
+
+    <div id="actions-section">
+      <button id="btn-auth" class="btn btn-secondary">
+        Googleアカウント連携
+      </button>
+      <button id="btn-fetch" class="btn btn-primary" disabled>
+        ブックマークを取得
+      </button>
+      <button id="btn-export" class="btn btn-success" disabled>
+        スプレッドシートに書き出し
+      </button>
+    </div>
+
+    <div id="progress-section" class="hidden">
+      <div class="progress-bar">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <p id="progress-text">準備中...</p>
+    </div>
+
+    <div id="result-section" class="hidden">
+      <p id="result-count"></p>
+      <a id="result-link" href="#" target="_blank" class="hidden">スプレッドシートを開く</a>
+    </div>
+
+    <div id="error-section" class="hidden">
+      <p id="error-text" class="error-text"></p>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
