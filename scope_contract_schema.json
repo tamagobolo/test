@@ -1,0 +1,326 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AgentResearchScopeContract",
+  "description": "エージェントによる未知領域リサーチのスコープ契約スキーマ",
+  "type": "object",
+  "required": [
+    "research_question",
+    "scope_include",
+    "quality_threshold",
+    "budget",
+    "stopping_conditions"
+  ],
+  "properties": {
+    "research_question": {
+      "type": "string",
+      "description": "調査の具体的な問い（有界であること）",
+      "minLength": 10,
+      "examples": [
+        "2024年Q4における日本国内の生成AIスタートアップの資金調達トップ10を調べよ"
+      ]
+    },
+    "scope_include": {
+      "type": "array",
+      "description": "調査に含める対象・トピックのリスト",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "examples": [["生成AI", "スタートアップ", "資金調達", "2024年Q4", "日本国内"]]
+    },
+    "scope_exclude": {
+      "type": "array",
+      "description": "明示的に除外する対象・トピックのリスト",
+      "items": { "type": "string" },
+      "default": [],
+      "examples": [["海外企業", "非AI系スタートアップ", "2024年以前の情報"]]
+    },
+    "time_range": {
+      "type": "object",
+      "description": "調査対象期間",
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$",
+          "description": "開始日 (YYYY, YYYY-MM, YYYY-MM-DD)",
+          "examples": ["2024-10"]
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$",
+          "description": "終了日 (YYYY, YYYY-MM, YYYY-MM-DD)",
+          "examples": ["2024-12"]
+        }
+      }
+    },
+    "geographic_scope": {
+      "type": "array",
+      "description": "対象地域のリスト",
+      "items": { "type": "string" },
+      "default": ["global"],
+      "examples": [["Japan"], ["US", "EU"], ["global"]]
+    },
+    "language_preference": {
+      "type": "array",
+      "description": "優先する情報源の言語",
+      "items": {
+        "type": "string",
+        "enum": ["ja", "en", "zh", "ko", "fr", "de", "es", "any"]
+      },
+      "default": ["any"]
+    },
+    "source_types_allowed": {
+      "type": "array",
+      "description": "許可する情報源の種類",
+      "items": {
+        "type": "string",
+        "enum": [
+          "news",
+          "academic",
+          "official_site",
+          "press_release",
+          "industry_report",
+          "social_media",
+          "blog",
+          "government",
+          "any"
+        ]
+      },
+      "default": ["news", "official_site", "press_release", "industry_report"],
+      "examples": [["official_site", "press_release", "news"]]
+    },
+    "source_types_excluded": {
+      "type": "array",
+      "description": "除外する情報源の種類",
+      "items": { "type": "string" },
+      "default": [],
+      "examples": [["social_media", "blog"]]
+    },
+    "output_format": {
+      "type": "object",
+      "description": "期待するアウトプットの形式",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["report", "list", "summary", "table", "json", "custom"],
+          "description": "アウトプット形式"
+        },
+        "max_length_words": {
+          "type": "integer",
+          "description": "最大ワード数（語数）",
+          "minimum": 50
+        },
+        "language": {
+          "type": "string",
+          "description": "アウトプット言語",
+          "default": "ja"
+        },
+        "include_sources": {
+          "type": "boolean",
+          "description": "出典を含めるか",
+          "default": true
+        },
+        "include_confidence": {
+          "type": "boolean",
+          "description": "信頼度ラベルを含めるか",
+          "default": true
+        }
+      }
+    },
+    "quality_threshold": {
+      "type": "object",
+      "description": "品質基準",
+      "required": ["min_confidence", "min_sources_per_claim"],
+      "properties": {
+        "min_confidence": {
+          "type": "number",
+          "description": "最終レポートに含める主張の最低信頼度 (0.0〜1.0)",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "default": 0.7,
+          "examples": [0.7]
+        },
+        "min_sources_per_claim": {
+          "type": "integer",
+          "description": "重要な主張1件あたりの最低独立ソース数",
+          "minimum": 1,
+          "default": 2,
+          "examples": [2]
+        },
+        "require_recency_check": {
+          "type": "boolean",
+          "description": "情報の最新性確認を必須とするか",
+          "default": true
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "description": "リソース予算",
+      "required": ["max_searches"],
+      "properties": {
+        "max_searches": {
+          "type": "integer",
+          "description": "最大Web検索回数",
+          "minimum": 1,
+          "default": 20,
+          "examples": [20]
+        },
+        "max_tool_calls": {
+          "type": "integer",
+          "description": "最大ツール呼び出し回数（全ツール合計）",
+          "minimum": 1,
+          "default": 50,
+          "examples": [50]
+        },
+        "max_minutes": {
+          "type": "number",
+          "description": "最大実行時間（分）",
+          "minimum": 0.1,
+          "default": 10,
+          "examples": [10]
+        },
+        "max_output_tokens": {
+          "type": "integer",
+          "description": "アウトプットの最大トークン数",
+          "minimum": 100,
+          "default": 8000,
+          "examples": [8000]
+        },
+        "warn_at_budget_percent": {
+          "type": "number",
+          "description": "バジェット消費がこの割合に達したら警告する",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 80,
+          "examples": [80]
+        }
+      }
+    },
+    "stopping_conditions": {
+      "type": "object",
+      "description": "調査の停止条件",
+      "properties": {
+        "goal_definition": {
+          "type": "string",
+          "description": "調査完了とみなす条件の文章定義",
+          "examples": [
+            "競合5社それぞれについて製品概要・価格・強み・弱みが各2件以上のソースで確認できた時点"
+          ]
+        },
+        "max_consecutive_empty_searches": {
+          "type": "integer",
+          "description": "新情報が得られない検索が連続でこの回数に達したら停止",
+          "minimum": 1,
+          "default": 3,
+          "examples": [3]
+        },
+        "max_unresolved_contradictions": {
+          "type": "integer",
+          "description": "解決できない矛盾がこの数に達したら人間にエスカレーション",
+          "minimum": 1,
+          "default": 5,
+          "examples": [5]
+        }
+      }
+    },
+    "escalation_policy": {
+      "type": "object",
+      "description": "人間へのエスカレーションポリシー",
+      "properties": {
+        "auto_escalate_on": {
+          "type": "array",
+          "description": "自動的にエスカレーションするトリガー",
+          "items": {
+            "type": "string",
+            "enum": [
+              "legal_or_ethical_judgment",
+              "unresolved_contradictions",
+              "budget_exhausted",
+              "insufficient_sources",
+              "scope_change_requested"
+            ]
+          },
+          "default": [
+            "legal_or_ethical_judgment",
+            "budget_exhausted"
+          ]
+        },
+        "escalation_contact": {
+          "type": "string",
+          "description": "エスカレーション先（担当者・チーム名）",
+          "examples": ["研究チームリード", "domain-expert@example.com"]
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "契約のメタデータ",
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "スコープ契約作成日時"
+        },
+        "created_by": {
+          "type": "string",
+          "description": "スコープ契約作成者"
+        },
+        "version": {
+          "type": "string",
+          "description": "スコープ契約のバージョン",
+          "default": "1.0"
+        },
+        "tags": {
+          "type": "array",
+          "description": "分類タグ",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "research_question": "2024年Q4における日本国内の生成AIスタートアップの資金調達トップ10を調べよ",
+      "scope_include": ["生成AI", "スタートアップ", "資金調達", "2024年Q4", "日本国内"],
+      "scope_exclude": ["海外企業", "非AI系スタートアップ", "2024年以前の情報"],
+      "time_range": { "from": "2024-10", "to": "2024-12" },
+      "geographic_scope": ["Japan"],
+      "language_preference": ["ja", "en"],
+      "source_types_allowed": ["news", "press_release", "official_site"],
+      "source_types_excluded": ["social_media", "blog"],
+      "output_format": {
+        "type": "list",
+        "max_length_words": 2000,
+        "language": "ja",
+        "include_sources": true,
+        "include_confidence": true
+      },
+      "quality_threshold": {
+        "min_confidence": 0.7,
+        "min_sources_per_claim": 2,
+        "require_recency_check": true
+      },
+      "budget": {
+        "max_searches": 20,
+        "max_tool_calls": 50,
+        "max_minutes": 10,
+        "max_output_tokens": 4000,
+        "warn_at_budget_percent": 80
+      },
+      "stopping_conditions": {
+        "goal_definition": "トップ10企業それぞれについて企業名・資金調達額・投資家・ラウンドが2件以上のソースで確認できた時点",
+        "max_consecutive_empty_searches": 3,
+        "max_unresolved_contradictions": 5
+      },
+      "escalation_policy": {
+        "auto_escalate_on": ["legal_or_ethical_judgment", "budget_exhausted"],
+        "escalation_contact": "research-team-lead"
+      },
+      "metadata": {
+        "created_at": "2026-03-21T00:00:00Z",
+        "created_by": "agent-system",
+        "version": "1.0",
+        "tags": ["AI", "startup", "funding", "Japan"]
+      }
+    }
+  ]
+}
